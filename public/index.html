@@ -1,19 +1,651 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Bank App</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feed — Luminary</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,400&family=Cabin:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Deep slate-night palette */
+      --bg:          #0f1117;
+      --bg-raised:   #161b27;
+      --bg-card:     #1c2232;
+      --border:      #262f45;
+      --border-hi:   #334060;
+      --text:        #dde3f0;
+      --text-soft:   #8c98b4;
+      --text-faint:  #4e5a72;
+      --gold:        #e8b94f;
+      --gold-dim:    rgba(232,185,79,0.12);
+      --rose:        #e05c7a;
+      --rose-dim:    rgba(224,92,122,0.12);
+      --sky:         #4a90d9;
+      --sky-dim:     rgba(74,144,217,0.12);
+      --green:       #4cb87a;
+      --green-dim:   rgba(76,184,122,0.12);
+      --serif:       'Fraunces', Georgia, serif;
+      --sans:        'Cabin', sans-serif;
+      --radius:      12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      /* Subtle dot grid texture */
+      background-image: radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* ── Navbar ──────────────────────────────────────────── */
+    .navbar {
+      background: rgba(15,17,23,0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+
+    .navbar-brand {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .navbar-brand::before {
+      content: '';
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .navbar-user {
+      font-size: 0.8rem;
+      color: var(--text-faint);
+    }
+
+    .navbar-user strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    #logout-btn {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      background: transparent;
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      padding: 0.3rem 0.8rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    #logout-btn:hover {
+      color: var(--rose);
+      border-color: var(--rose);
+      background: var(--rose-dim);
+    }
+
+    /* Profile nav link — same pill style as logout */
+    .nav-profile-link {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      text-decoration: none;
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      padding: 0.3rem 0.8rem;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .nav-profile-link:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    /* ── Page layout ─────────────────────────────────────── */
+    .page {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+    }
+
+    /* ── Page header ─────────────────────────────────────── */
+    .page-header {
+      margin-bottom: 2rem;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .page-header h1 {
+      font-family: var(--serif);
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+      letter-spacing: -0.01em;
+    }
+
+    .page-header p {
+      font-size: 0.85rem;
+      color: var(--text-faint);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Compose card ────────────────────────────────────── */
+    .compose-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.5s ease 0.07s both;
+    }
+
+    .compose-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 0.65rem;
+    }
+
+    #post-content {
+      width: 100%;
+      min-height: 88px;
+      padding: 0.75rem 1rem;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      line-height: 1.65;
+    }
+
+    #post-content::placeholder { color: var(--text-faint); }
+
+    #post-content:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-dim);
+    }
+
+    .compose-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.75rem;
+    }
+
+    #post-error-box {
+      font-size: 0.78rem;
+      color: var(--rose);
+    }
+
+    #post-submit-btn {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--bg);
+      background: var(--gold);
+      border: none;
+      border-radius: 7px;
+      padding: 0.5rem 1.25rem;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    }
+
+    #post-submit-btn:hover:not(:disabled) {
+      background: #f0c85e;
+      box-shadow: 0 4px 16px rgba(232,185,79,0.3);
+    }
+
+    #post-submit-btn:active:not(:disabled) { transform: scale(0.97); }
+    #post-submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── Feed section label ──────────────────────────────── */
+    .section-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: fadeUp 0.5s ease 0.14s both;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Post list ───────────────────────────────────────── */
+    #post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ── Post card ───────────────────────────────────────── */
+    .post-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      animation: fadeUp 0.4s ease both;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .post-card:hover {
+      border-color: var(--border-hi);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+    }
+
+    /* ── Post header ─────────────────────────────────────── */
+    .post-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+      gap: 0.5rem;
+    }
+
+    .post-author-block {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Round avatar with first letter */
+    .post-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--sky), var(--gold));
+      color: var(--bg);
+      font-family: var(--serif);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0;
+    }
+
+    .post-author {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .post-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .post-date {
+      font-size: 0.7rem;
+      color: var(--text-faint);
+    }
+
+    /* ── Post body ───────────────────────────────────────── */
+    .post-body {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--text-soft);
+      margin-bottom: 1rem;
+    }
+
+    /* ── Post footer: like + comment count ───────────────── */
+    .post-footer {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.6rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.85rem;
+    }
+
+    /* Like button */
+    .btn-like {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      transition: color 0.18s, background 0.18s, border-color 0.18s, transform 0.12s;
+      user-select: none;
+    }
+
+    .btn-like:hover {
+      color: var(--rose);
+      border-color: var(--rose);
+      background: var(--rose-dim);
+    }
+
+    /* Active state: already liked */
+    .btn-like.liked {
+      color: var(--rose);
+      border-color: var(--rose);
+      background: var(--rose-dim);
+    }
+
+    .btn-like:active { transform: scale(0.94); }
+    .btn-like:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .like-icon {
+      font-size: 1rem;
+      line-height: 1;
+      transition: transform 0.15s;
+    }
+
+    .btn-like:not(:disabled):active .like-icon { transform: scale(1.35); }
+
+    .like-count {
+      font-size: 0.78rem;
+      min-width: 1ch;
+    }
+
+    .comment-count-label {
+      font-size: 0.75rem;
+      color: var(--text-faint);
+    }
+
+    /* ── Comment input row ───────────────────────────────── */
+    .comment-input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .comment-input {
+      flex: 1;
+      padding: 0.5rem 0.85rem;
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      color: var(--text);
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .comment-input::placeholder { color: var(--text-faint); }
+
+    .comment-input:focus {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px var(--sky-dim);
+    }
+
+    .btn-comment-submit {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--sky);
+      background: var(--sky-dim);
+      border: 1px solid var(--sky);
+      border-radius: 7px;
+      padding: 0.5rem 0.85rem;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+      flex-shrink: 0;
+    }
+
+    .btn-comment-submit:hover:not(:disabled) {
+      background: var(--sky);
+      color: var(--bg);
+    }
+
+    .btn-comment-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── Comment list ────────────────────────────────────── */
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .comment-item {
+      background: var(--bg-raised);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.3rem 0.5rem;
+    }
+
+    .comment-author {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .comment-text {
+      font-size: 0.83rem;
+      color: var(--text-soft);
+      flex: 1;
+      line-height: 1.5;
+    }
+
+    .comment-time {
+      font-size: 0.68rem;
+      color: var(--text-faint);
+      white-space: nowrap;
+    }
+
+    /* ── Post action buttons (Edit / Delete / Save / Cancel) */
+    .post-actions { display: flex; gap: 0.3rem; }
+
+    .btn-edit, .btn-delete, .btn-save, .btn-cancel {
+      font-family: var(--sans);
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 0.22rem 0.55rem;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .btn-edit {
+      color: var(--text-soft);
+      background: transparent;
+      border-color: var(--border-hi);
+    }
+    .btn-edit:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .btn-delete {
+      color: var(--rose);
+      background: transparent;
+      border-color: var(--border-hi);
+    }
+    .btn-delete:hover {
+      background: var(--rose-dim);
+      border-color: var(--rose);
+    }
+
+    .btn-save {
+      color: var(--green);
+      background: var(--green-dim);
+      border-color: var(--green);
+    }
+    .btn-save:hover:not(:disabled) {
+      background: var(--green);
+      color: var(--bg);
+    }
+    .btn-save:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-cancel {
+      color: var(--text-faint);
+      background: transparent;
+      border-color: var(--border-hi);
+    }
+    .btn-cancel:hover {
+      color: var(--text);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* ── Inline edit textarea ────────────────────────────── */
+    .edit-textarea {
+      width: 100%;
+      min-height: 78px;
+      padding: 0.6rem 0.85rem;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--bg-raised);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.65;
+      margin-top: 0.5rem;
+      box-shadow: 0 0 0 3px var(--gold-dim);
+    }
+
+    /* ── Empty state ─────────────────────────────────────── */
+    #empty-note {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-faint);
+      font-size: 0.88rem;
+      line-height: 1.8;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    #empty-note strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      color: var(--text-soft);
+      margin-bottom: 0.3rem;
+    }
+
+    /* ── Scrollbar (webkit) ──────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+  </style>
 </head>
 <body>
 
-<h1>Bank Account</h1>
+  <!-- No inline JavaScript anywhere — all logic lives in post.js -->
 
-<input type="number" id="amount" placeholder="Enter amount">
+  <!-- ── Navbar ───────────────────────────────────────────── -->
+  <nav class="navbar">
+    <span class="navbar-brand">Luminary</span>
+    <div class="navbar-right">
+      <span class="navbar-user">Signed in as <strong id="username-display">…</strong></span>
+      <!-- Profile link — navigates to the profile page -->
+      <a href="/profile.html" class="nav-profile-link">Profile</a>
+      <button id="logout-btn">Sign out</button>
+    </div>
+  </nav>
 
-<button id="deposit">Deposit</button>
-<button id="withdraw">Withdraw</button>
+  <!-- ── Main content ─────────────────────────────────────── -->
+  <main class="page">
 
-<h2>Balance: ₦<span id="balance">0</span></h2>
+    <div class="page-header">
+      <h1>Your feed</h1>
+      <p>Share what's on your mind — reactions and replies welcome.</p>
+    </div>
 
-<script src="script.js"></script>
+    <!-- ── Compose card ──────────────────────────────────── -->
+    <div class="compose-card">
+      <label class="compose-label" for="post-content">New post</label>
+      <form id="post-form">
+        <textarea
+          id="post-content"
+          name="content"
+          placeholder="What's happening?"
+          maxlength="500"
+        ></textarea>
+        <div class="compose-footer">
+          <span id="post-error-box" role="alert"></span>
+          <button type="submit" id="post-submit-btn">Publish</button>
+        </div>
+      </form>
+    </div>
+
+   
+    <p class="section-label">Recent posts</p>
+
+    <div id="empty-note" hidden>
+      <strong>Nothing here yet.</strong>
+      Be the first to start the conversation.
+    </div>
+
+    
+    <div id="post-list"></div>
+
+  </main>
+
+  <script src="post.js"></script>
+
 </body>
 </html>

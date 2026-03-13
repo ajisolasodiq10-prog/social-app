@@ -1,0 +1,66 @@
+
+// middleware/authMiddleware.js
+//
+// PURPOSE: Protect routes so only users with a valid JWT token
+//          can access them.
+// USAGE:
+//   Import this and add it before any route handler you want to protect:
+//     router.post("/posts", protect, async (req, res) => { ... })
+//   The word "protect" is just what we chose to name this function.
+// ─────────────────────────────────────────────────────────────
+
+const jwt = require("jsonwebtoken");
+
+
+function protect(req, res, next) {
+
+  // ── Step 1: Read the Authorization header ────────────────
+  // req.headers.authorization looks like: "Bearer eyJhbGci..."
+  // If the header is missing, this will be undefined.
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    // No token was sent at all
+    return res.status(401).json({
+      message: "Unauthorized. No token provided."
+    });
+  }
+
+  // ── Step 2: Extract the token from "Bearer <token>" ──────
+  const token = authHeader.split(" ")[1];
+
+  if (!token) {
+    // The header existed but had no token after "Bearer"
+    return res.status(401).json({
+      message: "Unauthorized. Token format should be: Bearer <token>"
+    });
+  }
+
+  // ── Step 3: Verify the token 
+  //
+  // If verification succeeds, it returns the decoded payload —
+  // the data we originally put inside the token during login.
+  try {
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET,);
+    
+    // ── Step 4: Attach decoded user data to the request
+    req.user = decoded;
+
+    // ── Step 5: Pass control to the next handler
+    // next() means "the guard let you in — proceed to the route"
+    next();
+
+  } catch (error) {
+    //   - Tampered with (invalid signature)
+    //   - Expired
+    console.error("JWT verification failed:", error.message);
+
+    return res.status(401).json({
+      message: "Unauthorized. Token is invalid or has expired."
+    });
+  }
+
+}
+
+module.exports = protect;
